@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Genetika PlayLab - Petualangan Genetik</title>
+<style>
+:root{
+  --ink:#26304a;--muted:#66708a;--purple:#6558d3;--pink:#ff6f91;
+  --yellow:#ffd166;--teal:#35c6b2;--blue:#55a7f7;--orange:#ff9f43;
+  --bg:#f7f7ff;--white:#fff;--line:#e8e8f3;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Trebuchet MS",Arial,sans-serif;background:var(--bg);color:var(--ink)}
+header{
+  background:linear-gradient(120deg,#5948cb 0%,#8b63dc 45%,#f17ba5 100%);
+  color:white;padding:24px 16px 30px;position:relative;overflow:hidden
+}
+header:before,header:after{content:"";position:absolute;border-radius:50%;background:#ffffff18}
+header:before{width:210px;height:210px;right:-50px;top:-100px}
+header:after{width:120px;height:120px;left:-45px;bottom:-65px}
+.hero{max-width:1050px;margin:auto;position:relative;z-index:1}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:54px;height:54px;border-radius:18px;background:#ffffff25;display:grid;place-items:center;font-size:30px}
+header h1{font-size:clamp(25px,5vw,38px);margin:0 0 6px}
+header p{margin:0;line-height:1.5;color:#f5f1ff}
+.wrap{max-width:1050px;margin:auto;padding:18px}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 14px}
+.chip{background:white;border:1px solid var(--line);border-radius:30px;padding:9px 13px;font-weight:bold;box-shadow:0 3px 10px #34306a0a}
+button,input,select{font:inherit}
+button{border:0;border-radius:12px;padding:11px 16px;background:var(--purple);color:white;font-weight:bold;cursor:pointer;transition:.15s}
+button:hover{transform:translateY(-1px);filter:brightness(.97)}
+button:disabled{opacity:.5;cursor:not-allowed;transform:none}
+button.soft{background:#efedff;color:#5143b9}
+button.pink{background:var(--pink)}
+button.teal{background:var(--teal);color:#123e43}
+button.orange{background:var(--orange);color:#54320c}
+button.ghost{background:white;color:var(--purple);border:1px solid #ddd8ff}
+.panel,.card{background:white;border:1px solid var(--line);border-radius:20px;padding:19px;box-shadow:0 5px 20px #35316c0b}
+.intro{background:linear-gradient(120deg,#fff0f4,#f1efff 60%,#e9fbf8);border:0}
+.intro h2{margin:0 0 8px}
+.muted{color:var(--muted);line-height:1.55}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(225px,1fr));gap:14px}
+.card{position:relative;overflow:hidden}
+.card:after{content:"";position:absolute;width:90px;height:90px;border-radius:50%;right:-30px;top:-35px;background:var(--tint,#eeeaff)}
+.card>*{position:relative;z-index:1}
+.card .emoji{font-size:38px}
+.card h3{margin:7px 0}
+.card p{color:var(--muted);line-height:1.45;min-height:58px}
+.card button{width:100%}
+.card:nth-child(1){--tint:#ffe0e8}.card:nth-child(2){--tint:#e4e0ff}.card:nth-child(3){--tint:#d9f7ef}.card:nth-child(4){--tint:#ffedcf}.card:nth-child(5){--tint:#dff0ff}.card:nth-child(6){--tint:#fff0c8}
+.section-title{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:22px 0 12px}
+.section-title h2{margin:0}
+.game{display:none}
+.game h2{margin:0 0 8px;color:#5447bd}
+.game-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.stats{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.stat{padding:8px 11px;background:#f1efff;border-radius:11px;font-weight:bold;font-size:14px}
+.stat.time{background:#fff0d8;color:#87520a}
+.task{background:linear-gradient(120deg,#f8f7ff,#fff8fb);border:1px solid #ece9ff;border-radius:15px;padding:15px;margin:14px 0}
+.task h3{margin-top:0}
+.options{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px;margin:12px 0}
+.options button{margin:0;min-height:48px;background:white;color:#4c438d;border:1px solid #dcd8ff;text-align:left}
+.options button.selected{background:#6558d3;color:white;border-color:#6558d3;box-shadow:0 0 0 3px #6558d326}
+.options button.correct{background:#dff7eb;color:#146445;border-color:#82d7ad}
+.options button.wrong{background:#ffe6e8;color:#a33342;border-color:#f2a5ad}
+.feedback{padding:12px 14px;border-radius:12px;margin-top:12px;line-height:1.5}
+.feedback.ok{background:#e4f8ed;color:#145f40}
+.feedback.no{background:#ffebed;color:#96313e}
+.feedback.info{background:#fff4d9;color:#795510}
+input[type=text],input[type=number],select{border:1px solid #d6d6e4;border-radius:10px;padding:11px;background:white;color:var(--ink);width:100%;min-width:0}
+label{display:block;font-weight:bold;margin:10px 0 6px}
+.formgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.hidden{display:none!important}
+.flower,.bug{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;background:white;border:1px solid var(--line);border-radius:13px;padding:10px;margin:4px;min-width:72px;font-size:31px}
+.flower small,.bug small{font-size:13px;color:var(--muted);margin-top:4px}
+.cells{display:grid;grid-template-columns:repeat(2,minmax(90px,150px));gap:8px}
+.cells input{text-align:center}
+.timerbar{height:9px;background:#eceaf5;border-radius:20px;overflow:hidden;margin:8px 0}
+.timerbar span{display:block;height:100%;background:linear-gradient(90deg,#38c6b1,#6558d3);width:100%;transition:width 1s linear}
+table{width:100%;border-collapse:collapse;margin-top:10px}
+th,td{padding:10px 8px;text-align:left;border-bottom:1px solid var(--line);font-size:14px}
+th{background:#f4f2ff;color:#5145bd}
+.rank{font-size:20px}
+.profileline{background:#f5f3ff;padding:10px 12px;border-radius:12px;line-height:1.5}
+.badge{display:inline-block;background:#fff0c8;color:#7c5400;border-radius:20px;padding:5px 9px;font-size:12px;font-weight:bold}
+footer{text-align:center;color:#81869a;padding:25px 10px;font-size:13px}
+@media(max-width:560px){.wrap{padding:12px}.panel,.card{padding:15px}.card p{min-height:0}header{padding:20px 14px 25px}th,td{font-size:12px;padding:8px 5px}}
+</style>
+</head>
+<body>
+<header><div class="hero">
+  <div class="brand"><div class="logo">🧬</div><div><h1>Genetika PlayLab</h1><p>Petualangan seru menjelajahi genetika dan pewarisan sifat!</p></div></div>
+</div></header>
+
+<main class="wrap">
+<div class="topline">
+  <div class="chip">⭐ Total poin: <span id="totalPoints">0</span></div>
+  <div class="chip">🏅 Lencana: <span id="totalBadges">0</span></div>
+  <button class="ghost" onclick="goHome()">⌂ Beranda</button>
+</div>
+
+<section id="identity" class="panel">
+  <h2>👋 Kenalan dulu, yuk!</h2>
+  <p class="muted">Isi identitas sebelum mulai bermain. Hasil permainan akan dicatat di papan peringkat pada perangkat/browser ini.</p>
+  <div class="formgrid">
+    <div><label for="studentName">Nama murid</label><input id="studentName" type="text" maxlength="45" placeholder="Masukkan nama lengkap"></div>
+    <div><label for="studentNumber">Nomor absen</label><input id="studentNumber" type="number" min="1" max="60" placeholder="Contoh: 12"></div>
+    <div><label for="studentClass">Kelas</label><input id="studentClass" type="text" maxlength="20" placeholder="Contoh: VIII A"></div>
+  </div>
+  <div class="actions"><button class="pink" onclick="saveIdentity()">Masuk ke permainan →</button></div>
+  <div id="identityFeedback"></div>
+</section>
+
+<section id="home" class="hidden">
+  <div class="panel intro">
+    <h2>🌈 Halo, <span id="helloName">Pemain</span>!</h2>
+    <p id="profileText" class="muted"></p>
+    <p class="muted">Pilih permainan. Setiap ronde memiliki batas waktu, pilihan jawaban, petunjuk, pembahasan, dan hasil benar-salah.</p>
+    <span class="badge">🎯 Kumpulkan poin tertinggi!</span>
+  </div>
+  <div class="section-title"><h2>🎮 Pilih arena permainan</h2><span class="muted">6 permainan • 40+ tantangan</span></div>
+  <div class="grid">
+    <article class="card"><div class="emoji">🌸</div><h3>Kebun Persilangan</h3><p>Silangkan bunga dengan genotipe berbeda, prediksi keturunan, dan amati warna bunganya.</p><button class="pink" onclick="startGame('flower')">Masuk kebun</button></article>
+    <article class="card"><div class="emoji">🧩</div><h3>Laboratorium Punnett</h3><p>Isi kotak Punnett, tentukan genotipe, fenotipe, dan rasio hasil persilangan.</p><button onclick="startGame('punnett')">Mulai tantangan</button></article>
+    <article class="card"><div class="emoji">🧬</div><h3>Misi Hukum Mendel</h3><p>Jalani misi tentang hukum segregasi dan asortasi bebas.</p><button class="teal" onclick="startGame('mendel')">Jalankan misi</button></article>
+    <article class="card"><div class="emoji">🪲</div><h3>Laboratorium Kumbang</h3><p>Silangkan kumbang dan cari tahu kemungkinan warna tubuh keturunannya.</p><button class="orange" onclick="startGame('beetle')">Mulai eksperimen</button></article>
+    <article class="card"><div class="emoji">🔎</div><h3>Detektif Genetika</h3><p>Pecahkan teka-teki tentang gen, alel, kromosom, genotipe, dan fenotipe.</p><button class="pink" onclick="startGame('detective')">Pecahkan kasus</button></article>
+    <article class="card"><div class="emoji">🏆</div><h3>Kuis Kilat</h3><p>Jawab sepuluh pertanyaan dengan waktu terbatas dan raih nilai terbaik.</p><button class="teal" onclick="startGame('quiz')">Ikuti kuis</button></article>
+  </div>
+  <div class="section-title"><h2>🥇 Papan Peringkat</h2><span class="muted">Pemain dengan poin tertinggi</span></div>
+  <div class="panel" id="leaderboard"><p class="muted">Belum ada pemain yang menyelesaikan permainan.</p></div>
+</section>
+
+<!-- GAMES -->
+<section id="flower" class="game panel">
+ <div class="game-head"><div><h2>🌸 Kebun Persilangan</h2><p class="muted">A = ungu (dominan), a = putih (resesif).</p></div></div>
+ <div class="stats"><span class="stat">Ronde <b id="fRound">1</b>/5</span><span class="stat">Benar <b id="fCorrect">0</b></span><span class="stat">Salah <b id="fWrong">0</b></span><span class="stat time">⏱ <b id="fTimer">30</b> detik</span></div><div class="timerbar"><span id="fBar"></span></div>
+ <div class="task"><p>Pilih genotipe kedua induk, lalu silangkan.</p><div class="formgrid"><div><label>Induk 1</label><select id="fA"><option>AA</option><option>Aa</option><option>aa</option></select></div><div><label>Induk 2</label><select id="fB"><option>AA</option><option selected>Aa</option><option>aa</option></select></div></div><button onclick="flowerCross()">Silangkan induk</button></div>
+ <div id="fChallenge" class="task hidden"><h3>Prediksi hasil persilangan</h3><p id="fQuestion"></p><div id="fOptions" class="options"></div><button onclick="flowerAnswer()">Kunci jawaban</button><button class="soft" onclick="showHint('fFeedback','Setiap keturunan mendapat satu alel dari setiap induk. Kehadiran A menghasilkan bunga ungu.')">Petunjuk</button><div id="fFeedback"></div></div>
+ <div id="fResult" class="task hidden"></div><button id="fNext" class="hidden" onclick="nextFlower()">Ronde berikutnya →</button>
+</section>
+
+<section id="punnett" class="game panel">
+ <h2>🧩 Laboratorium Punnett</h2><div class="stats"><span class="stat">Soal <b id="pRound">1</b>/5</span><span class="stat">Benar <b id="pCorrect">0</b></span><span class="stat">Salah <b id="pWrong">0</b></span><span class="stat time">⏱ <b id="pTimer">45</b> detik</span></div><div class="timerbar"><span id="pBar"></span></div>
+ <div class="task"><h3 id="pCross"></h3><p>Isi empat kotak genotipe keturunan dengan benar.</p><div class="cells" id="pCells"></div><label>Rasio fenotipe dominan : resesif</label><input id="pRatio" type="text" placeholder="Contoh: 3:1"><div class="actions"><button onclick="punnettAnswer()">Periksa jawaban</button><button class="soft" onclick="showHint('pFeedback','Isi satu alel dari masing-masing induk. Kelompokkan hasil yang memiliki alel dominan dan yang tidak memilikinya.')">Petunjuk</button></div><div id="pFeedback"></div></div><button id="pNext" class="hidden" onclick="nextPunnett()">Soal berikutnya →</button>
+</section>
+
+<section id="mendel" class="game panel">
+ <h2>🧬 Misi Hukum Mendel</h2><div class="stats"><span class="stat">Misi <b id="mRound">1</b>/8</span><span class="stat">Benar <b id="mCorrect">0</b></span><span class="stat">Salah <b id="mWrong">0</b></span><span class="stat time">⏱ <b id="mTimer">25</b> detik</span></div><div class="timerbar"><span id="mBar"></span></div>
+ <div class="task"><span class="badge" id="mTopic"></span><h3 id="mQuestion"></h3><div id="mOptions" class="options"></div><button onclick="mendelAnswer()">Pilih jawaban</button><button class="soft" onclick="showHint('mFeedback',mData[mIndex][4])">Petunjuk</button><div id="mFeedback"></div></div><button id="mNext" class="hidden" onclick="nextMendel()">Misi berikutnya →</button>
+</section>
+
+<section id="beetle" class="game panel">
+ <h2>🪲 Laboratorium Kumbang</h2><p class="muted">D = tubuh hitam (dominan), d = tubuh cokelat (resesif).</p><div class="stats"><span class="stat">Eksperimen <b id="bRound">1</b>/5</span><span class="stat">Benar <b id="bCorrect">0</b></span><span class="stat">Salah <b id="bWrong">0</b></span><span class="stat time">⏱ <b id="bTimer">30</b> detik</span></div><div class="timerbar"><span id="bBar"></span></div>
+ <div class="task"><div class="formgrid"><div><label>Induk 1</label><select id="bA"><option>DD</option><option>Dd</option><option>dd</option></select></div><div><label>Induk 2</label><select id="bB"><option>DD</option><option selected>Dd</option><option>dd</option></select></div></div><button onclick="breedBeetles()">Silangkan kumbang</button></div>
+ <div id="bChallenge" class="task hidden"><h3 id="bQuestion"></h3><div id="bOptions" class="options"></div><button onclick="beetleAnswer()">Periksa jawaban</button><button class="soft" onclick="showHint('bFeedback','Keturunan yang memiliki D akan berwarna hitam. Hanya dd yang berwarna cokelat.')">Petunjuk</button><div id="bFeedback"></div></div><div id="bResult" class="task hidden"></div><button id="bNext" class="hidden" onclick="nextBeetle()">Eksperimen berikutnya →</button>
+</section>
+
+<section id="detective" class="game panel">
+ <h2>🔎 Detektif Genetika</h2><div class="stats"><span class="stat">Kasus <b id="dRound">1</b>/10</span><span class="stat">Benar <b id="dCorrect">0</b></span><span class="stat">Salah <b id="dWrong">0</b></span><span class="stat time">⏱ <b id="dTimer">20</b> detik</span></div><div class="timerbar"><span id="dBar"></span></div>
+ <div class="task"><p id="dQuestion"></p><div id="dOptions" class="options"></div><button onclick="detectiveAnswer()">Ungkap jawaban</button><button class="soft" onclick="showHint('dFeedback',dData[dIndex][3])">Petunjuk</button><div id="dFeedback"></div></div><button id="dNext" class="hidden" onclick="nextDetective()">Kasus berikutnya →</button>
+</section>
+
+<section id="quiz" class="game panel">
+ <h2>🏆 Kuis Kilat Genetika</h2><p class="muted">Sepuluh soal, masing-masing memiliki waktu 20 detik. Kerjakan dengan teliti!</p><div class="stats"><span class="stat">Soal <b id="qRound">1</b>/10</span><span class="stat">Benar <b id="qCorrect">0</b></span><span class="stat">Salah <b id="qWrong">0</b></span><span class="stat time">⏱ <b id="qTimer">20</b> detik</span></div><div class="timerbar"><span id="qBar"></span></div>
+ <div class="task"><h3 id="qQuestion"></h3><div id="qOptions" class="options"></div><button onclick="quizAnswer()">Jawab sekarang</button><button class="soft" onclick="showHint('qFeedback',qData[qIndex][3])">Petunjuk</button><div id="qFeedback"></div></div><button id="qNext" class="hidden" onclick="nextQuiz()">Soal berikutnya →</button>
+</section>
+
+<section id="finalResult" class="panel hidden">
+ <h2>🎉 Hasil Permainan</h2><p id="resultGreeting" class="muted"></p>
+ <div class="grid">
+  <div class="card" style="--tint:#dff7eb"><div class="emoji">✅</div><h3 id="resultCorrect">0</h3><p>Jawaban benar</p></div>
+  <div class="card" style="--tint:#ffe5e8"><div class="emoji">❌</div><h3 id="resultWrong">0</h3><p>Jawaban salah / tidak terjawab</p></div>
+  <div class="card" style="--tint:#fff0cf"><div class="emoji">⭐</div><h3 id="resultScore">0</h3><p>Total poin</p></div>
+  <div class="card" style="--tint:#e4e0ff"><div class="emoji">⏱</div><h3 id="resultTime">0:00</h3><p>Waktu pengerjaan</p></div>
+ </div>
+ <div class="task"><h3>Ringkasan hasil</h3><p id="resultDetail"></p><div class="timerbar"><span id="resultBar"></span></div><p id="resultPercent"></p></div>
+ <div class="actions"><button onclick="showHome()">Kembali ke beranda</button><button class="soft" onclick="showLeaderboard()">Lihat papan peringkat</button></div>
+</section>
+
+<section id="leaderboardOnly" class="panel hidden"><h2>🥇 Papan Peringkat</h2><div id="leaderboardFull"></div><button onclick="showHome()">Kembali</button></section>
+</main>
+<footer>Genetika PlayLab • Media pembelajaran IPA • Semangat belajar!</footer>
+
+<script>
+const $=id=>document.getElementById(id);
+let student={name:'',number:'',klass:''},totalPoints=0,totalCorrect=0,totalWrong=0,gamePoints=0,gameCorrect=0,gameWrong=0,gameStart=0,timer=null,timeLeft=0,timeLimit=0,currentGame='';
+const leaderboardKey='genetikaPlayLabLeaderboard_v2';
+function saveIdentity(){
+ const name=$('studentName').value.trim(),number=$('studentNumber').value.trim(),klass=$('studentClass').value.trim();
+ if(!name||!number||!klass){$('identityFeedback').innerHTML='<div class="feedback no">Nama, nomor absen, dan kelas harus diisi semua, ya.</div>';return}
+ if(Number(number)<1||Number(number)>60){$('identityFeedback').innerHTML='<div class="feedback no">Nomor absen isi dengan angka 1–60.</div>';return}
+ student={name,number,klass};$('identity').classList.add('hidden');$('home').classList.remove('hidden');$('helloName').textContent=name.split(' ')[0];$('profileText').textContent='Nama: '+name+' • Absen: '+number+' • Kelas: '+klass;renderLeaderboard();
+}
+function goHome(){stopTimer();$('finalResult').classList.add('hidden');$('leaderboardOnly').classList.add('hidden');document.querySelectorAll('.game').forEach(x=>x.style.display='none');$('home').classList.remove('hidden');$('identity').classList.add('hidden');window.scrollTo(0,0)}
+function startGame(id){
+ if(!student.name){$('identity').classList.remove('hidden');return}
+ stopTimer();$('home').classList.add('hidden');$('finalResult').classList.add('hidden');$('leaderboardOnly').classList.add('hidden');document.querySelectorAll('.game').forEach(x=>x.style.display='none');$(id).style.display='block';
+ currentGame=id;gamePoints=0;gameCorrect=0;gameWrong=0;gameStart=Date.now();window.scrollTo(0,0);
+ ({flower:initFlower,punnett:initPunnett,mendel:initMendel,beetle:initBeetle,detective:initDetective,quiz:initQuiz})[id]();
+}
+function startTimer(seconds,label,bar,onTimeout){stopTimer();answered=false;timeLimit=seconds;timeLeft=seconds;$(label).textContent=timeLeft;$(bar).style.width='100%';timer=setInterval(()=>{timeLeft--;$(label).textContent=timeLeft;$(bar).style.width=Math.max(0,timeLeft/timeLimit*100)+'%';if(timeLeft<=0){stopTimer();onTimeout()}},1000)}
+function stopTimer(){if(timer){clearInterval(timer);timer=null}}
+function showHint(id,text){$(id).innerHTML='<div class="feedback info">💡 Petunjuk: '+text+'</div>'}
+function feedback(id,text,ok){$(id).innerHTML='<div class="feedback '+(ok?'ok':'no')+'">'+text+'</div>'}
+function makeOptions(id,arr){const box=$(id);box.innerHTML='';box.dataset.value='';arr.forEach(v=>{const b=document.createElement('button');b.textContent=v;b.onclick=()=>{box.querySelectorAll('button').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');box.dataset.value=v};box.appendChild(b)})}
+function gametes(g){return [...g]}
+function cross(a,b){let out=[];gametes(a).forEach(x=>gametes(b).forEach(y=>out.push([x,y].sort((u,v)=>u.toLowerCase().localeCompare(v.toLowerCase())).join(''))));return out}
+function norm(s){return s.trim().split('').sort((a,b)=>a.toLowerCase().localeCompare(b.toLowerCase())).join('')}
+function recordAnswer(ok,explanation,correctAnswer){
+ stopTimer();
+ if(ok){gameCorrect++;gamePoints+=10;totalPoints+=10;$('totalPoints').textContent=totalPoints;feedback(activeFeedback,'✅ Benar! +10 poin. '+explanation,true)}
+ else{gameWrong++;feedback(activeFeedback,'❌ Belum tepat. Jawaban yang benar: '+correctAnswer+'. '+explanation,false)}
+ updateStats();answered=true;nextButton.classList.remove('hidden');
+}
+let activeFeedback='',nextButton=null,answered=false;
+function updateStats(){
+ const map={flower:['fCorrect','fWrong'],punnett:['pCorrect','pWrong'],mendel:['mCorrect','mWrong'],beetle:['bCorrect','bWrong'],detective:['dCorrect','dWrong'],quiz:['qCorrect','qWrong']}[currentGame];
+ if(map){$(map[0]).textContent=gameCorrect;$(map[1]).textContent=gameWrong}
+}
+function finishGame(){
+ stopTimer();totalCorrect+=gameCorrect;totalWrong+=gameWrong;
+ const elapsed=Math.round((Date.now()-gameStart)/1000),minutes=Math.floor(elapsed/60),seconds=elapsed%60;
+ $('finalResult').classList.remove('hidden');document.querySelectorAll('.game').forEach(x=>x.style.display='none');
+ $('resultGreeting').textContent=student.name+' • Absen '+student.number+' • Kelas '+student.klass+' — '+gameTitle(currentGame);
+ $('resultCorrect').textContent=gameCorrect;$('resultWrong').textContent=gameWrong;$('resultScore').textContent=gamePoints;$('resultTime').textContent=minutes+':'+String(seconds).padStart(2,'0');
+ const total=gameCorrect+gameWrong,percent=total?Math.round(gameCorrect/total*100):0;
+ $('resultDetail').textContent='Dari '+total+' pertanyaan, kamu menjawab '+gameCorrect+' dengan benar dan '+gameWrong+' salah atau tidak terjawab.';
+ $('resultBar').style.width=percent+'%';$('resultPercent').textContent='Ketepatan jawaban: '+percent+'%.';
+ saveLeaderboard({name:student.name,number:student.number,klass:student.klass,game:gameTitle(currentGame),score:gamePoints,correct:gameCorrect,wrong:gameWrong,time:elapsed,date:new Date().toLocaleDateString('id-ID')});
+ window.scrollTo(0,0);
+}
+function gameTitle(id){return ({flower:'Kebun Persilangan',punnett:'Laboratorium Punnett',mendel:'Misi Hukum Mendel',beetle:'Laboratorium Kumbang',detective:'Detektif Genetika',quiz:'Kuis Kilat Genetika'})[id]}
+function saveLeaderboard(row){let list=JSON.parse(localStorage.getItem(leaderboardKey)||'[]');list.push(row);list.sort((a,b)=>b.score-a.score||a.time-b.time);localStorage.setItem(leaderboardKey,JSON.stringify(list.slice(0,30)));renderLeaderboard()}
+function renderLeaderboard(){
+ const list=JSON.parse(localStorage.getItem(leaderboardKey)||'[]');const html=list.length?'<table><thead><tr><th>Peringkat</th><th>Nama</th><th>Kelas</th><th>Permainan</th><th>Poin</th><th>Benar/Salah</th></tr></thead><tbody>'+list.slice(0,10).map((x,i)=>'<tr><td class="rank">'+(['🥇','🥈','🥉'][i]||i+1)+'</td><td>'+escapeHTML(x.name)+'<br><small>Absen '+escapeHTML(x.number)+'</small></td><td>'+escapeHTML(x.klass)+'</td><td>'+escapeHTML(x.game)+'</td><td><b>'+x.score+'</b></td><td>'+x.correct+' / '+x.wrong+'</td></tr>').join('')+'</tbody></table>':'<p class="muted">Belum ada pemain yang menyelesaikan permainan. Selesaikan satu permainan untuk masuk peringkat!</p>';
+ $('leaderboard').innerHTML=html;if($('leaderboardFull'))$('leaderboardFull').innerHTML=html;
+}
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function showLeaderboard(){$('finalResult').classList.add('hidden');$('leaderboardOnly').classList.remove('hidden');renderLeaderboard();window.scrollTo(0,0)}
+
+// FLOWER GAME
+let fRound=1,fArr=[],fAnswer=0,fDone=false;
+const fPairs=[['AA','Aa'],['Aa','Aa'],['Aa','aa'],['AA','aa'],['aa','aa']];
+function initFlower(){fRound=1;loadFlower()}
+function loadFlower(){$('fRound').textContent=fRound;$('fChallenge').classList.add('hidden');$('fResult').classList.add('hidden');$('fNext').classList.add('hidden');$('fA').value=fPairs[fRound-1][0];$('fB').value=fPairs[fRound-1][1];}
+function flowerCross(){fArr=cross($('fA').value,$('fB').value);fAnswer=fArr.filter(x=>x.includes('A')).length;fDone=false;$('fChallenge').classList.remove('hidden');$('fQuestion').textContent='Berapa dari empat kemungkinan keturunan yang memiliki bunga ungu?';makeOptions('fOptions',['0 dari 4','1 dari 4','2 dari 4','3 dari 4','4 dari 4']);$('fFeedback').innerHTML='';$('fResult').classList.add('hidden');$('fNext').classList.add('hidden');startTimer(30,'fTimer','fBar',()=>flowerAnswer(true))}
+function flowerAnswer(timeout=false){if(fDone)return;let v=$('fOptions').dataset.value;if(!v&&!timeout){showHint('fFeedback','Pilih salah satu prediksi.');return}fDone=true;activeFeedback='fFeedback';nextButton=$('fNext');recordAnswer(v===fAnswer+' dari 4','A menyebabkan warna ungu.',fAnswer+' dari 4');if(timeout&&!v)feedback('fFeedback','⏰ Waktu habis. Jawaban yang benar: '+fAnswer+' dari 4.',false);$('fResult').classList.remove('hidden');$('fResult').innerHTML='<h3>Hasil '+$('fA').value+' × '+$('fB').value+'</h3>'+fArr.map(x=>'<span class="flower">'+(x.includes('A')?'🌸':'🤍')+'<small>'+x+'</small></span>').join('')+'<p>Ungu: '+fAnswer+'/4 ('+fAnswer*25+'%) • Putih: '+(4-fAnswer)+'/4 ('+(4-fAnswer)*25+'%).</p>';$('fNext').textContent=fRound===5?'Lihat hasil akhir':'Ronde berikutnya →'}
+function nextFlower(){if(fRound===5)finishGame();else{fRound++;loadFlower()}}
+
+// PUNNETT GAME
+let pRound=1,pArr=[];
+const pPairs=[['Aa','Aa'],['AA','aa'],['Aa','aa'],['Bb','Bb'],['Tt','Tt']];
+function initPunnett(){pRound=1;loadPunnett()}
+function loadPunnett(){ $('pRound').textContent=pRound;$('pNext').classList.add('hidden');$('pFeedback').innerHTML='';pArr=cross(...pPairs[pRound-1]);$('pCross').textContent='Persilangan '+pPairs[pRound-1].join(' × ');$('pCells').innerHTML=pArr.map((x,i)=>'<input id="pc'+i+'" maxlength="2" placeholder="Kotak '+(i+1)+'">').join('');$('pRatio').value='';startTimer(45,'pTimer','pBar',()=>punnettAnswer(true))}
+function punnettAnswer(timeout=false){if(answered)return;let vals=[0,1,2,3].map(i=>$('pc'+i).value);if(vals.some(x=>!x)&&!timeout){showHint('pFeedback','Lengkapi keempat kotak terlebih dahulu.');return}let correct=vals.filter((x,i)=>x&&norm(x)===norm(pArr[i])).length;let dominant=pArr.filter(x=>/[A-Z]/.test(x)).length,ratio=dominant+':'+(4-dominant);let ok=correct===4&&$('pRatio').value.replace(/\s/g,'')===ratio;activeFeedback='pFeedback';nextButton=$('pNext');recordAnswer(ok,'Rasio fenotipe dominan : resesif adalah '+ratio+'.',pArr.join(', ')+' dan rasio '+ratio);if(timeout&&!ok)feedback('pFeedback','⏰ Waktu habis. Kotak benar '+correct+'/4. Jawaban: '+pArr.join(', ')+'; rasio '+ratio+'.',false);$('pNext').textContent=pRound===5?'Lihat hasil akhir':'Soal berikutnya →'}
+function nextPunnett(){if(pRound===5)finishGame();else{pRound++;loadPunnett()}}
+
+// MENDEL GAME
+let mRound=1,mIndex=0;
+const mData=[
+['Hukum Mendel I','Individu Aa membentuk gamet apa?',['A dan a','Aa saja','AA dan aa','A, a, dan Aa'],'A dan a','Pasangan alel berpisah saat pembentukan gamet.'],
+['Hukum Mendel I','Nama lain Hukum Mendel I adalah ...',['Asortasi bebas','Segregasi','Mutasi','Dominansi'],'Segregasi','Segregasi berarti pemisahan pasangan alel.'],
+['Hukum Mendel I','Berapa macam gamet yang dihasilkan individu AA?',['1','2','3','4'],'1','Kedua alelnya sama, sehingga hanya satu macam gamet.'],
+['Hukum Mendel I','Individu aa menghasilkan gamet ...',['A','a','Aa','AA'],'a','Setiap gamet membawa satu alel.'],
+['Hukum Mendel II','Berapa macam gamet dari BbKk?',['1','2','3','4'],'4','Ada dua pasangan heterozigot, sehingga 2² = 4.'],
+['Hukum Mendel II','Gamet yang mungkin dari BbKk adalah ...',['BB, bb, KK, kk','BK, Bk, bK, bk','Bb, Kk, BK, bk','B, b, K, k'],'BK, Bk, bK, bk','Setiap gamet membawa satu alel B/b dan satu alel K/k.'],
+['Hukum Mendel II','Hukum Mendel II membahas ...',['Segregasi','Asortasi bebas','Replikasi DNA','Mitosis'],'Asortasi bebas','Alel dari gen berbeda dapat berkelompok secara bebas.'],
+['Hukum Mendel II','Rasio fenotipe dihibrid AaBb × AaBb adalah ...',['3:1','1:2:1','9:3:3:1','1:1'],'9:3:3:1','Rasio ini berlaku pada dominansi penuh dan asortasi bebas.']];
+function initMendel(){mRound=1;loadMendel()}
+function loadMendel(){$('mRound').textContent=mRound;mIndex=mRound-1;$('mTopic').textContent=mData[mIndex][0];$('mQuestion').textContent=mData[mIndex][1];makeOptions('mOptions',mData[mIndex][2]);$('mFeedback').innerHTML='';$('mNext').classList.add('hidden');startTimer(25,'mTimer','mBar',()=>mendelAnswer(true))}
+function mendelAnswer(timeout=false){if(answered)return;let v=$('mOptions').dataset.value;if(!v&&!timeout){showHint('mFeedback','Pilih jawaban terlebih dahulu.');return}let d=mData[mIndex];activeFeedback='mFeedback';nextButton=$('mNext');recordAnswer(v===d[3],d[4],d[3]);if(timeout&&!v)feedback('mFeedback','⏰ Waktu habis. Jawaban yang benar: '+d[3]+'. '+d[4],false);$('mNext').textContent=mRound===8?'Lihat hasil akhir':'Misi berikutnya →'}
+function nextMendel(){if(mRound===8)finishGame();else{mRound++;loadMendel()}}
+
+// BEETLE GAME
+let bRound=1,bArr=[],bCorrectCount=0;
+const bPairs=[['Dd','Dd'],['DD','Dd'],['Dd','dd'],['DD','dd'],['dd','dd']];
+function initBeetle(){bRound=1;loadBeetle()}
+function loadBeetle(){$('bRound').textContent=bRound;$('bA').value=bPairs[bRound-1][0];$('bB').value=bPairs[bRound-1][1];$('bChallenge').classList.add('hidden');$('bResult').classList.add('hidden');$('bNext').classList.add('hidden')}
+function breedBeetles(){bArr=cross($('bA').value,$('bB').value);bCorrectCount=bArr.filter(x=>x.includes('D')).length;$('bChallenge').classList.remove('hidden');$('bQuestion').textContent='Berapa kemungkinan keturunan yang memiliki tubuh hitam dari empat hasil?';makeOptions('bOptions',['0 dari 4','1 dari 4','2 dari 4','3 dari 4','4 dari 4']);$('bFeedback').innerHTML='';startTimer(30,'bTimer','bBar',()=>beetleAnswer(true))}
+function beetleAnswer(timeout=false){if(answered)return;let v=$('bOptions').dataset.value;if(!v&&!timeout){showHint('bFeedback','Pilih prediksi jumlah kumbang hitam.');return}let answer=bCorrectCount+' dari 4';activeFeedback='bFeedback';nextButton=$('bNext');recordAnswer(v===answer,'DD dan Dd berwarna hitam, sedangkan dd cokelat.',answer);if(timeout&&!v)feedback('bFeedback','⏰ Waktu habis. Jawaban yang benar: '+answer+'.',false);$('bResult').classList.remove('hidden');$('bResult').innerHTML='<h3>Hasil keturunan</h3>'+bArr.map(x=>'<span class="bug">'+(x.includes('D')?'🪲':'🟤')+'<small>'+x+' • '+(x.includes('D')?'Hitam':'Cokelat')+'</small></span>').join('');$('bNext').textContent=bRound===5?'Lihat hasil akhir':'Eksperimen berikutnya →'}
+function nextBeetle(){if(bRound===5)finishGame();else{bRound++;loadBeetle()}}
+
+// DETECTIVE GAME
+let dRound=1,dIndex=0;
+const dData=[
+['Aku adalah unit pewarisan sifat yang merupakan bagian dari DNA.',['Gen','Sel','Organ','Jaringan'],'Gen','Gen membawa informasi genetik.'],
+['Aku merupakan bentuk alternatif dari suatu gen.',['Kromosom','Alel','Fenotipe','Sitoplasma'],'Alel','Contohnya A dan a.'],
+['Genotipe AA disebut ...',['Heterozigot','Homozigot dominan','Homozigot resesif','Fenotipe'],'Homozigot dominan','Dua alelnya sama dan dominan.'],
+['Genotipe aa disebut ...',['Homozigot dominan','Heterozigot','Homozigot resesif','Dominan'],'Homozigot resesif','Dua alelnya sama dan resesif.'],
+['Ciri yang dapat diamati, misalnya warna bunga, disebut ...',['Genotipe','Fenotipe','Alel','DNA'],'Fenotipe','Fenotipe adalah sifat yang tampak.'],
+['Susunan genetik individu disebut ...',['Fenotipe','Genotipe','Adaptasi','Variasi'],'Genotipe','Contohnya AA, Aa, dan aa.'],
+['Sifat yang tertutupi oleh alel dominan disebut ...',['Dominan','Resesif','Heterozigot','Homozigot'],'Resesif','Sifat ini tampak jika tidak ada alel dominan.'],
+['Struktur yang membawa gen di dalam inti sel adalah ...',['Kromosom','Membran','Ribosom','Vakuola'],'Kromosom','Gen berada pada kromosom.'],
+['Gregor Mendel melakukan percobaan pewarisan sifat menggunakan ...',['Tanaman kacang ercis','Bunga mawar','Padi','Jagung'],'Tanaman kacang ercis','Kacang ercis memiliki sifat yang mudah diamati.'],
+['Individu dengan alel berbeda, misalnya Aa, disebut ...',['Homozigot','Heterozigot','Resesif','Dominan murni'],'Heterozigot','Pasangan alelnya berbeda.']];
+function initDetective(){dRound=1;loadDetective()}
+function loadDetective(){$('dRound').textContent=dRound;dIndex=dRound-1;$('dQuestion').textContent='Kasus '+dRound+': '+dData[dIndex][0];makeOptions('dOptions',dData[dIndex][1]);$('dFeedback').innerHTML='';$('dNext').classList.add('hidden');startTimer(20,'dTimer','dBar',()=>detectiveAnswer(true))}
+function detectiveAnswer(timeout=false){if(answered)return;let v=$('dOptions').dataset.value;if(!v&&!timeout){showHint('dFeedback','Pilih satu jawaban untuk memecahkan kasus.');return}let d=dData[dIndex];activeFeedback='dFeedback';nextButton=$('dNext');recordAnswer(v===d[2],d[3],d[2]);if(timeout&&!v)feedback('dFeedback','⏰ Waktu habis. Jawaban yang benar: '+d[2]+'. '+d[3],false);$('dNext').textContent=dRound===10?'Lihat hasil akhir':'Kasus berikutnya →'}
+function nextDetective(){if(dRound===10)finishGame();else{dRound++;loadDetective()}}
+
+// QUIZ GAME
+let qRound=1,qIndex=0;
+const qData=[
+['Apa hubungan gen dengan DNA?',['Gen adalah bagian DNA','DNA adalah bagian gen','Tidak berhubungan','Gen hanya di sitoplasma'],'Gen adalah bagian DNA','Gen merupakan segmen DNA yang membawa informasi genetik.'],
+['Kromosom pada sel eukariotik umumnya terdapat di ...',['Dinding sel','Inti sel','Ribosom','Vakuola'],'Inti sel','Kromosom berada di dalam inti sel.'],
+['Rasio genotipe Aa × Aa adalah ...',['3:1','1:2:1','9:3:3:1','1:1'],'1:2:1','Keturunannya AA, Aa, Aa, dan aa.'],
+['Rasio fenotipe Aa × Aa adalah ...',['1:1','1:2:1','3:1','9:3:3:1'],'3:1','Tiga dominan dan satu resesif.'],
+['Persilangan AA × aa menghasilkan ...',['Semua AA','Semua Aa','Semua aa','AA dan aa'],'Semua Aa','Induk menyumbang A dan a.'],
+['Jumlah jenis gamet dari AaBb adalah ...',['1','2','3','4'],'4','Dua pasangan heterozigot menghasilkan 2² jenis gamet.'],
+['Hukum Mendel I disebut hukum ...',['Asortasi bebas','Segregasi','Mutasi','Dominansi'],'Segregasi','Hukum ini membahas pemisahan pasangan alel.'],
+['Hukum Mendel II membahas ...',['Satu sifat saja','Asortasi bebas alel gen berbeda','Mitosis','Pembentukan jaringan'],'Asortasi bebas alel gen berbeda','Pasangan alel dari gen berbeda dapat memisah secara bebas.'],
+['Jika A dominan terhadap a, fenotipe Aa adalah ...',['Resesif','Dominan','Selalu campuran','Tidak diketahui'],'Dominan','Satu alel dominan cukup menampilkan sifat dominan.'],
+['Rasio fenotipe dihibrid AaBb × AaBb adalah ...',['3:1','1:2:1','9:3:3:1','1:1:1:1'],'9:3:3:1','Berlaku pada dominansi penuh dan asortasi bebas.']];
+function initQuiz(){qRound=1;loadQuiz()}
+function loadQuiz(){$('qRound').textContent=qRound;qIndex=qRound-1;$('qQuestion').textContent='Soal '+qRound+': '+qData[qIndex][0];makeOptions('qOptions',qData[qIndex][1]);$('qFeedback').innerHTML='';$('qNext').classList.add('hidden');startTimer(20,'qTimer','qBar',()=>quizAnswer(true))}
+function quizAnswer(timeout=false){if(answered)return;let v=$('qOptions').dataset.value;if(!v&&!timeout){showHint('qFeedback','Pilih jawaban terlebih dahulu.');return}let d=qData[qIndex];activeFeedback='qFeedback';nextButton=$('qNext');recordAnswer(v===d[2],d[3],d[2]);if(timeout&&!v)feedback('qFeedback','⏰ Waktu habis. Jawaban yang benar: '+d[2]+'. '+d[3],false);$('qNext').textContent=qRound===10?'Lihat hasil akhir':'Soal berikutnya →'}
+function nextQuiz(){if(qRound===10)finishGame();else{qRound++;loadQuiz()}}
+</script>
+</body></html>
